@@ -33,9 +33,9 @@ const ModalPlayer = styled.View`
 `;
 
 const ModalSongCover = styled(AImage)`
-  width: 300;
-  height: 300;
-  border-radius: 20;
+  width: 300px;
+  height: 300px;
+  border-radius: 20px;
 `;
 
 const ModalSongTime = styled.Text`
@@ -49,9 +49,8 @@ const transTime = (time) => {
   const minute = Math.floor(time / 60);
   const second = Math.floor(time % 60);
 
-  return `${minute > 10 ? minute : `0${minute}`}:${
-    second > 9 ? second : `0${second}`
-  }`;
+  return `${minute > 10 ? minute : `0${minute}`}:${second > 9 ? second : `0${second}`
+    }`;
 };
 
 const styles = StyleSheet.create({

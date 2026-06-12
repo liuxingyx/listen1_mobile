@@ -1,7 +1,7 @@
 /* eslint no-bitwise: ["error", { "allow": ["&"] }] */
 import queryString from 'query-string';
 
-import AsyncStorage from '@react-native-community/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 class MyStorage {
   static setData = async (key, value) => {

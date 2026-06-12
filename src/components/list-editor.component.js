@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import SortableListView from 'react-native-sortable-listview';
+// import SortableListView from 'react-native-sortable-listview';
 
 // const data = {
 //   k1: { text: 'world1', key: 'k1' },
@@ -176,7 +176,7 @@ export class ListEditor extends React.Component {
   render() {
     return (
       <View style={{ flex: 1 }}>
-        <SortableListView
+        {/* <SortableListView
           style={{ flex: 1 }}
           data={this.state.data}
           order={this.state.order}
@@ -195,7 +195,7 @@ export class ListEditor extends React.Component {
               renderRow={this.props.renderRow}
             />
           )}
-        />
+        /> */}
         <View
           style={{
             backgroundColor: '#eee',

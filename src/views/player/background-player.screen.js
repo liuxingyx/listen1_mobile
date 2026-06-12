@@ -36,6 +36,8 @@ class BackgroundPlayer extends Component {
     currentTime: 0.0,
     paused: true,
     url: '',
+    type: 'm4a',
+    headers: {},
   };
 
   componentDidMount() {
@@ -125,11 +127,22 @@ class BackgroundPlayer extends Component {
 
   onEnd = () => {
     // this.setState({ paused: true });
+    console.log('[Audio] Track ended');
     if (this.props.playerState.playMode === 2) {
       this.video.seek(0);
     } else {
       this.props.dispatch(nextTrack());
     }
+  };
+
+  onError = (error) => {
+    console.error('[Audio] Playback error:', error);
+    console.error('[Audio] Error details:', error.error);
+    console.log(`[Audio] Failed to play URL: ${this.state.url}`);
+  };
+
+  onReadyForDisplay = () => {
+    console.log('[Audio] Ready for display');
   };
 
   onSeek = payload => {
@@ -154,22 +167,45 @@ class BackgroundPlayer extends Component {
     const self = this;
 
     self.setState({ url: '' });
-    LApi.bootstrapTrack(trackId).then(url => {
+    console.log(`[Audio] Loading track: ${trackId}`);
+
+    LApi.bootstrapTrack(trackId).then(result => {
+      let url = '';
+      let type = 'm4a';
+      let headers = {};
+
+      if (typeof result === 'string') {
+        url = result;
+        console.log(`[Audio] Received URL (string): ${url}`);
+      } else if (result && result.url) {
+        url = result.url;
+        type = result.type || 'm4a';
+        headers = result.headers || {};
+        console.log(`[Audio] Received URL: ${url}, Type: ${type}`);
+        console.log(`[Audio] Request headers:`, headers);
+      } else {
+        console.log(`[Audio] Invalid result:`, result);
+      }
+
       if (url === '') {
-        // resource not available
-
+        console.log(`[Audio] Failed to load track: ${trackId}`);
         self.props.dispatch(loadFail());
-
         return;
       }
-      self.setState({ url });
+
+      self.setState({ url, type, headers });
+      console.log(`[Audio] Track loaded successfully, URL: ${url}`);
+
       if (shouldPlay) {
         self.props.dispatch(play());
       }
+    }).catch(error => {
+      console.error(`[Audio] Error loading track:`, error);
+      self.props.dispatch(loadFail());
     });
   }
   render() {
-    const { url } = this.state;
+    const { url, type, headers } = this.state;
     const { playerState } = this.props;
 
     return url ? (
@@ -177,7 +213,11 @@ class BackgroundPlayer extends Component {
         ref={(ref: Video) => {
           this.video = ref;
         }}
-        source={{ uri: this.state.url }}
+        source={{
+          uri: url,
+          type: type,
+          headers: headers,
+        }}
         style={{ width: 0, height: 0 }}
         rate={this.state.rate}
         paused={!playerState.isPlaying}
@@ -189,6 +229,8 @@ class BackgroundPlayer extends Component {
         onProgress={this.onProgress} // Callback every ~250ms with currentTime
         onEnd={this.onEnd}
         onSeek={this.onSeek}
+        onError={this.onError}
+        onReadyForDisplay={this.onReadyForDisplay}
         repeat={false}
         ignoreSilentSwitch="ignore"
         playInBackground // Audio continues to play when app entering background.

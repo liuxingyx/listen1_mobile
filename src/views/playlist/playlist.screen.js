@@ -47,6 +47,7 @@ class Playlist extends React.Component {
   };
   props: {
     navigation: Object,
+    route: Object,
     dispatch: Function,
     theme: Object,
     myPlaylistState: Object,
@@ -55,8 +56,8 @@ class Playlist extends React.Component {
 
   constructor(props) {
     super(props);
-    const { navigation } = this.props;
-    const item = navigation.getParam('item', {});
+    const { route } = this.props;
+    const item = route.params?.item || {};
 
     if (item.info.id.startsWith('my')) {
       this.state = {

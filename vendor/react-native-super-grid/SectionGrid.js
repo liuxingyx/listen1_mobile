@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import {
-  View, Dimensions, ViewPropTypes, SectionList,
+  View, Dimensions, SectionList,
 } from 'react-native';
 import PropTypes from 'prop-types';
+import { ViewPropTypes } from 'deprecated-react-native-prop-types';
 import { generateStyles, calculateDimensions, chunkArray } from './utils';
 
 class SectionGrid extends Component {

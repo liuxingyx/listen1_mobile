@@ -15,6 +15,7 @@ class ReOrder extends React.Component {
   };
   props: {
     navigation: Object,
+    route: Object,
     myPlaylistState: Object,
     dispatch: Function,
   };
@@ -22,14 +23,14 @@ class ReOrder extends React.Component {
   state = { data: [] };
   constructor(props) {
     super(props);
-    const { navigation } = this.props;
-    const itemType = navigation.getParam('type', '');
+    const { route } = this.props;
+    const itemType = route.params?.type || '';
 
     this.state.type = itemType;
     if (itemType === 'myplaylist') {
       this.state.data = this.props.myPlaylistState.playlists.slice(1);
     } else if (itemType === 'playlist') {
-      const playlist = navigation.getParam('playlist', {});
+      const playlist = route.params?.playlist || {};
 
       this.state.data = playlist.tracks;
       this.state.info = playlist.info;

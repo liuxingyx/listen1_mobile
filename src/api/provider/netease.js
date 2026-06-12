@@ -93,19 +93,27 @@ function isPlayable(song) {
 }
 
 function convert(allowAll) {
-  return (songInfo) => ({
-    id: `netrack_${songInfo.id}`,
-    title: songInfo.name,
-    artist: songInfo.ar[0].name,
-    artist_id: `neartist_${songInfo.ar[0].id}`,
-    album: songInfo.al.name,
-    album_id: `nealbum_${songInfo.al.id}`,
-    source: 'netease',
-    source_url: `http://music.163.com/#/song?id=${songInfo.id}`,
-    img_url: songInfo.al.picUrl,
-    url: `netrack_${songInfo.id}`,
-    disabled: allowAll ? false : !isPlayable(songInfo),
-  });
+  return (songInfo) => {
+    if (!songInfo || !songInfo.id || !songInfo.name) {
+      console.warn('[Netease] Invalid song info:', songInfo);
+      return null;
+    }
+    const artist = songInfo.ar && songInfo.ar[0] ? songInfo.ar[0] : { name: '未知', id: 0 };
+    const album = songInfo.al ? songInfo.al : { name: '未知', id: 0, picUrl: '' };
+    return {
+      id: `netrack_${songInfo.id}`,
+      title: songInfo.name,
+      artist: artist.name,
+      artist_id: `neartist_${artist.id}`,
+      album: album.name,
+      album_id: `nealbum_${album.id}`,
+      source: 'netease',
+      source_url: `http://music.163.com/#/song?id=${songInfo.id}`,
+      img_url: album.picUrl,
+      url: `netrack_${songInfo.id}`,
+      disabled: allowAll ? false : !isPlayable(songInfo),
+    };
+  };
 }
 
 function getPlaylist(playlistId) {
@@ -170,27 +178,85 @@ function bootstrapTrack(trackId) {
 }
 
 function search(keyword, page) {
-  const url = 'https://music.163.com/weapi/cloudsearch/get/web';
+  const url = 'https://music.163.com/api/search/pc';
+  const offset = (page - 1) * 20;
   const data = {
-    csrf_token: '',
-    hlposttag: '</span>',
-    hlpretag: '<span class="s-fc7">',
-    limit: '30',
-    offset: (30 * (page - 1)).toString(),
     s: keyword,
-    total: 'false',
+    offset: offset.toString(),
+    limit: '20',
     type: '1',
   };
 
-  return requestAPI(url, data).then((resData) => {
-    const tracks = resData.result.songs.map(convert(false));
+  console.log('[Netease Search] URL:', url);
+  console.log('[Netease Search] Data:', data);
 
-    return {
-      result: tracks,
-      total: resData.result.songCount,
-    };
-  });
+  return fetch(url, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+      'user-agent':
+        'Mozilla/5.0 (Linux; U; Android 8.1.0; zh-cn; BLA-AL00 Build/HUAWEIBLA-AL00) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/57.0.2987.132 MQQBrowser/8.9 Mobile Safari/537.36',
+      'referer': 'https://music.163.com/',
+      'origin': 'https://music.163.com',
+    },
+    body: queryString.stringify(data),
+  })
+    .then((response) => {
+      console.log('[Netease Search] Response status:', response.status);
+      return response.json();
+    })
+    .then((resData) => {
+      console.log('[Netease Search] Response data:', JSON.stringify(resData).substring(0, 500));
+      if (resData && resData.result && resData.result.songs) {
+        const tracks = resData.result.songs.map(convert(false)).filter(Boolean);
+        return {
+          result: tracks,
+          total: resData.result.songCount || 0,
+        };
+      }
+      console.warn('[Netease Search] No songs found or invalid response');
+      return { result: [], total: 0 };
+    })
+    .catch((error) => {
+      console.error('[Netease Search] Error:', error);
+      return { result: [], total: 0 };
+    });
 }
+
+// static lyric(url) {
+//   const track_id = getParameterByName('track_id', url).split('_').pop();
+//   // use chrome extension to modify referer.
+//   const target_url = 'https://music.163.com/weapi/song/lyric?csrf_token=';
+//   const csrf = '';
+//   const d = {
+//     id: track_id,
+//     lv: -1,
+//     tv: -1,
+//     csrf_token: csrf,
+//   };
+//   const data = this.weapi(d);
+//   return {
+//     success: (fn) => {
+//       axios.post(target_url, new URLSearchParams(data)).then((response) => {
+//         const { data: res_data } = response;
+//         let lrc = '';
+//         let tlrc = '';
+//         if (res_data.lrc != null) {
+//           lrc = res_data.lrc.lyric;
+//         }
+//         if (res_data.tlyric != null && res_data.tlyric.lyric != null) {
+//           // eslint-disable-next-line no-control-regex
+//           tlrc = res_data.tlyric.lyric.replace(/(|\\)/g, '');
+//           tlrc = tlrc.replace(/[\u2005]+/g, ' ');
+//         }
+//         return fn({
+//           lyric: lrc,
+//           tlyric: tlrc,
+//         });
+//       });
+//     },
+//   };
+// }
 
 function parseUrl(url) {
   let result = null;

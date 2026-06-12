@@ -15,12 +15,6 @@ import { ThemeFlex } from '../../components';
 import MyPlaylistList from '../myplaylist/myplaylist-list.screen';
 
 class PlaylistTabs extends PureComponent {
-  static navigationOptions = ({ navigation, screenProps }) => ({
-    headerTitle: (
-      <NavHeader theme={screenProps.theme} navigation={navigation} />
-    ),
-    headerStyle: { backgroundColor: screenProps.theme.windowColor },
-  });
   props: {
     navigation: Object,
     searchState: Object,

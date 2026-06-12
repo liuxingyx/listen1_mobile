@@ -1,8 +1,9 @@
 import React from 'react';
 import {
-  View, Dimensions, ViewPropTypes, FlatList,
+  View, Dimensions, FlatList,
 } from 'react-native';
 import PropTypes from 'prop-types';
+import { ViewPropTypes } from 'deprecated-react-native-prop-types';
 import { chunkArray, calculateDimensions, generateStyles } from './utils';
 
 

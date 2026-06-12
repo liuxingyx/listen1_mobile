@@ -44,6 +44,7 @@ class Setting extends React.Component {
     this.onPressAbout = this.onPressAbout.bind(this);
     this.onPressBackup = this.onPressBackup.bind(this);
     this.onPressRestore = this.onPressRestore.bind(this);
+    this.onPressNetworkImport = this.onPressNetworkImport.bind(this);
   }
   onChangeTheme(newValue) {
     let nextTheme = 'black';
@@ -64,6 +65,9 @@ class Setting extends React.Component {
   onPressRestore() {
     this.props.navigation.navigate('ImportLocal');
   }
+  onPressNetworkImport() {
+    this.props.navigation.navigate('ImportNetwork');
+  }
   render() {
     // console.log(`render ${this.constructor.name}`);
 
@@ -74,7 +78,7 @@ class Setting extends React.Component {
             this.flatListRef = ref;
           }}
           keyExtractor={item => item.toString()}
-          data={[1, 2, 3, 4]}
+          data={[1, 2, 3, 4, 5]}
           renderItem={item => {
             if (item.index === 0) {
               return (
@@ -94,6 +98,13 @@ class Setting extends React.Component {
                 <TableCellRow onPress={this.onPressRestore} title="恢复" />
               );
             } else if (item.index === 3) {
+              return (
+                <TableCellRow
+                  onPress={this.onPressNetworkImport}
+                  title="网络导入"
+                />
+              );
+            } else if (item.index === 4) {
               return (
                 <TableCellRow
                   onPress={this.onPressAbout}

@@ -85,9 +85,9 @@ function showPlaylist(offset) {
 function search(keyword, page) {
   const url =
     `${'http://i.y.qq.com/s.music/fcgi-bin/search_for_qq_cp?' +
-      'g_tk=938407465&uin=0&format=jsonp&inCharset=utf-8' +
-      '&outCharset=utf-8&notice=0&platform=h5&needNewCode=1' +
-      '&w='}${keyword}&zhidaqu=1&catZhida=1` +
+    'g_tk=938407465&uin=0&format=jsonp&inCharset=utf-8' +
+    '&outCharset=utf-8&notice=0&platform=h5&needNewCode=1' +
+    '&w='}${keyword}&zhidaqu=1&catZhida=1` +
     `&t=0&flag=1&ie=utf-8&sem=1&aggr=0&perpage=20&n=20&p=${page}&remoteplace=txt.mqq.all&_=1459991037831&jsonpCallback=jsonp4`;
 
   return fetch(url, {
@@ -114,8 +114,8 @@ function getPlaylist(playlistId) {
   const listId = playlistId.split('_').pop();
   const targetUrl =
     `${'http://i.y.qq.com/qzone-music/fcg-bin/fcg_ucc_getcdinfo_' +
-      'byids_cp.fcg?type=1&json=1&utf8=1&onlysong=0&jsonpCallback=' +
-      'jsonCallback&nosign=1&disstid='}${listId}&g_tk=5381&loginUin=0&hostUin=0` +
+    'byids_cp.fcg?type=1&json=1&utf8=1&onlysong=0&jsonpCallback=' +
+    'jsonCallback&nosign=1&disstid='}${listId}&g_tk=5381&loginUin=0&hostUin=0` +
     '&format=jsonp&inCharset=GB2312&outCharset=utf-8&notice=0' +
     '&platform=yqq&jsonpCallback=jsonCallback&needNewCode=0';
 
@@ -157,10 +157,10 @@ function bootstrapTrack(trackId) {
   const songId = trackId.slice('qqtrack_'.length);
   const targetUrl =
     `${'https://u.y.qq.com/cgi-bin/musicu.fcg?loginUin=0&' +
-      'hostUin=0&format=json&inCharset=utf8&outCharset=utf-8&notice=0&' +
-      'platform=yqq.json&needNewCode=0&data=%7B%22req_0%22%3A%7B%22' +
-      'module%22%3A%22vkey.GetVkeyServer%22%2C%22method%22%3A%22' +
-      'CgiGetVkey%22%2C%22param%22%3A%7B%22guid%22%3A%2210000%22%2C%22songmid%22%3A%5B%22'}${songId}%22%5D%2C%22songtype%22%3A%5B0%5D%2C%22uin%22%3A%220%22%2C%22loginflag%22` +
+    'hostUin=0&format=json&inCharset=utf8&outCharset=utf-8&notice=0&' +
+    'platform=yqq.json&needNewCode=0&data=%7B%22req_0%22%3A%7B%22' +
+    'module%22%3A%22vkey.GetVkeyServer%22%2C%22method%22%3A%22' +
+    'CgiGetVkey%22%2C%22param%22%3A%7B%22guid%22%3A%2210000%22%2C%22songmid%22%3A%5B%22'}${songId}%22%5D%2C%22songtype%22%3A%5B0%5D%2C%22uin%22%3A%220%22%2C%22loginflag%22` +
     '%3A1%2C%22platform%22%3A%2220%22%7D%7D%2C%22comm%22%3A%7B%22uin%22%3A0%2C%22' +
     'format%22%3A%22json%22%2C%22ct%22%3A20%2C%22cv%22%3A0%7D%7D';
 
@@ -184,6 +184,28 @@ function bootstrapTrack(trackId) {
       return url;
     });
 }
+
+// static lyric(url) {
+//   // eslint-disable-line no-unused-vars
+//   const track_id = getParameterByName('track_id', url).split('_').pop();
+//   // use chrome extension to modify referer.
+//   const target_url =
+//     'https://i.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?' +
+//     `songmid=${track_id}&g_tk=5381&format=json&inCharset=utf8&outCharset=utf-8&nobase64=1`;
+//   return {
+//     success: (fn) => {
+//       axios.get(target_url).then((response) => {
+//         const { data } = response;
+//         const lrc = data.lyric || '';
+//         const tlrc = data.trans.replace(/\/\//g, '') || '';
+//         return fn({
+//           lyric: lrc,
+//           tlyric: tlrc,
+//         });
+//       });
+//     },
+//   };
+// }
 
 function parseUrl(url) {
   let result = null;
